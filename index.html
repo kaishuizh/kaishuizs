@@ -25,5 +25,32 @@ function bubble(role,text){const d=document.createElement('div');d.className='bu
 function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}
 document.getElementById('voice').onclick=function(){speak=!speak;this.textContent='朗读：'+(speak?'开':'关');if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()};
 document.getElementById('clear').onclick=()=>{log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;const w=document.getElementById('welcome');if(w)w.remove();bubble('me',t);inp.value='';const reply=bubble('ai','网站界面已经准备好，但 AI 后端还没有连接。接下来需要配置安全的服务器接口，连接模型后我才能真正回答你的消息。');statusEl.textContent='等待配置 AI 服务';if(speak)say(reply.innerText)});
+
+document.getElementById('form').addEventListener('submit',async e=>{
+e.preventDefault();
+const t=inp.value.trim();
+if(!t)return;
+const w=document.getElementById('welcome');
+if(w)w.remove();
+bubble('me',t);
+inp.value='';
+const reply=bubble('ai','正在思考…');
+statusEl.textContent='正在连接 AI…';
+try{
+const r=await fetch('https://kaishui-ai.kaishuizha.workers.dev/',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages:[{role:'user',content:t}]})
+});
+const data=await r.json();
+if(!r.ok)throw new Error(data.error||'连接失败');
+reply.innerText=data.reply||'AI 暂时没有回复';
+statusEl.textContent='已连接';
+if(speak)say(reply.innerText);
+}catch(err){
+reply.innerText='连接失败，请检查 AI 服务配置。';
+statusEl.textContent='连接失败';
+}
+});
+
 </script></body></html>
