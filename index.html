@@ -48,7 +48,7 @@ reply.innerText=data.reply||'AI 暂时没有回复';
 statusEl.textContent='已连接';
 if(speak)say(reply.innerText);
 }catch(err){
-reply.innerText='连接失败，请检查 AI 服务配置。';
+reply.innerText='连接失败：'+err.message;
 statusEl.textContent='连接失败';
 }
 });
