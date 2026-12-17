@@ -68,15 +68,19 @@ statusEl.textContent='连接失败';
 
     const isEnglish = /^[\x00-\x7F\s]*$/.test(text);
 
-    selectedVoice = voices.find(v =>
-      isEnglish
-        ? /en-GB/i.test(v.lang)
-        : /zh/i.test(v.lang) && /male|man/i.test(v.name)
-    ) || voices.find(v =>
-      isEnglish ? /en/i.test(v.lang) : /zh/i.test(v.lang)
-    );
+  selectedVoice = voices.find(v =>
+  isEnglish
+    ? /^en[-_]GB/i.test(v.lang)
+    : /^zh[-_]CN/i.test(v.lang)
+);
 
-    if (selectedVoice) utterance.voice = selectedVoice;
+if (!selectedVoice) {
+  selectedVoice = voices.find(v =>
+    isEnglish ? /^en/i.test(v.lang) : /^zh/i.test(v.lang)
+  );
+}
+
+if (selectedVoice) utterance.voice = selectedVoice;
 
     
     utterance.rate = 0.90;
