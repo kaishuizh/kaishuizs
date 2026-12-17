@@ -53,4 +53,37 @@ statusEl.textContent='连接失败';
 }
 });
 
+</script>
+<script>
+(function () {
+  let selectedVoice = null;
+
+  function speak(text) {
+    if (!window.speechSynthesis) return;
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+
+    const isEnglish = /^[\x00-\x7F\s]*$/.test(text);
+
+    selectedVoice = voices.find(v =>
+      isEnglish
+        ? /en-GB/i.test(v.lang)
+        : /zh/i.test(v.lang) && /male|man/i.test(v.name)
+    ) || voices.find(v =>
+      isEnglish ? /en/i.test(v.lang) : /zh/i.test(v.lang)
+    );
+
+    if (selectedVoice) utterance.voice = selectedVoice;
+
+    utterance.rate = 0.92;
+    utterance.pitch = 0.85;
+
+    speechSynthesis.speak(utterance);
+  }
+
+  window.KAISHUI_SPEAK = speak;
+})();
 </script></body></html>
