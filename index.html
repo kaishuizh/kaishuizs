@@ -22,7 +22,7 @@ header{height:76px;flex:none;display:flex;align-items:center;justify-content:spa
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),statusEl=document.getElementById('status');let speak=false;
 function bubble(role,text){const d=document.createElement('div');d.className='bubble '+role;if(role==='ai'){const tag=document.createElement('div');tag.className='ai-label';tag.textContent='KAISHUI';d.append(tag)}const body=document.createElement('div');body.textContent=text;d.append(body);log.append(d);log.scrollTop=log.scrollHeight;return d}
-function typeText(el,text){el.textContent='';const chars=Array.from(text);let i=0;function step(){if(!el.isConnected)return;const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;el.textContent+=chars.slice(i,i+5).join('');i+=5;if(nearBottom)log.scrollTop=log.scrollHeight;if(i<chars.length)setTimeout(step,6);}step();}
+function typeText(el,text){el.textContent='';const chars=Array.from(text);let i=0;function step(){if(!el.isConnected)return;const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;el.textContent+=chars.slice(i,i+2).join('');i+=2;if(nearBottom)log.scrollTop=log.scrollHeight;if(i<chars.length)setTimeout(step,18);}step();}
 function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}
 document.getElementById('voice').onclick=function(){speak=!speak;this.textContent='朗读：'+(speak?'开':'关');if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()};
 let conversation=[];
