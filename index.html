@@ -24,7 +24,8 @@ const log=document.getElementById('log'),inp=document.getElementById('inp'),stat
 function bubble(role,text){const d=document.createElement('div');d.className='bubble '+role;if(role==='ai'){const tag=document.createElement('div');tag.className='ai-label';tag.textContent='KAISHUI';d.append(tag)}const body=document.createElement('div');body.textContent=text;d.append(body);log.append(d);log.scrollTop=log.scrollHeight;return d}
 function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}
 document.getElementById('voice').onclick=function(){speak=!speak;this.textContent='朗读：'+(speak?'开':'关');if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()};
-document.getElementById('clear').onclick=()=>{log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
+let conversation=[];
+document.getElementById('clear').onclick=()=>{conversation=[];log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
 
 document.getElementById('form').addEventListener('submit',async e=>{
 e.preventDefault();
@@ -40,11 +41,13 @@ try{
 const r=await fetch('https://kaishui-ai.kaishuizha.workers.dev/',{
 method:'POST',
 headers:{'Content-Type':'application/json'},
-body:JSON.stringify({messages:[{role:'user',content:t}]})
+body:JSON.stringify({messages:[...conversation,{role:'user',content:t}].slice(-20)})
 });
 const data=await r.json();
 if(!r.ok)throw new Error(data.error||'连接失败');
 reply.innerText=data.reply||'AI 暂时没有回复';
+conversation.push({role:'user',content:t},{role:'assistant',content:reply.innerText});
+conversation=conversation.slice(-20);
 statusEl.textContent='已连接';
 if(speak)say(reply.innerText);
 }catch(err){
