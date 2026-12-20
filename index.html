@@ -57,8 +57,16 @@ conversation=conversation.slice(-20);
 statusEl.textContent='已连接';
 if(speak)say(reply.innerText);
 }catch(err){
-reply.innerText='连接失败：'+err.message;
-statusEl.textContent='连接失败';
+let errorText='服务暂时不可用，请稍后重试。';
+if(err instanceof TypeError){
+errorText='网络连接失败，请检查网络后重试。';
+}else if(err instanceof SyntaxError){
+errorText='服务器返回的数据无法识别，请稍后重试。';
+}else if(err.message){
+errorText=err.message;
+}
+reply.innerText='暂时无法回复：'+errorText;
+statusEl.textContent='连接异常';
 }finally{
 isSending=false;
 sendBtn.disabled=false;
