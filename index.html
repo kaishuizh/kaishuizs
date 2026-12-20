@@ -25,12 +25,18 @@ function bubble(role,text){const d=document.createElement('div');d.className='bu
 function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}
 document.getElementById('voice').onclick=function(){speak=!speak;this.textContent='朗读：'+(speak?'开':'关');if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()};
 let conversation=[];
+let isSending=false;
+const sendBtn=document.getElementById('send');
 document.getElementById('clear').onclick=()=>{conversation=[];log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
 
 document.getElementById('form').addEventListener('submit',async e=>{
 e.preventDefault();
+if(isSending)return;
 const t=inp.value.trim();
 if(!t)return;
+isSending=true;
+sendBtn.disabled=true;
+sendBtn.textContent='思考中…';
 const w=document.getElementById('welcome');
 if(w)w.remove();
 bubble('me',t);
@@ -53,6 +59,10 @@ if(speak)say(reply.innerText);
 }catch(err){
 reply.innerText='连接失败：'+err.message;
 statusEl.textContent='连接失败';
+}finally{
+isSending=false;
+sendBtn.disabled=false;
+sendBtn.textContent='发送 ↗';
 }
 });
 
