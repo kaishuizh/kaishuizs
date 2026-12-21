@@ -34,13 +34,51 @@ document.getElementById('account').onclick=()=>{authPanel.classList.add('show');
 document.getElementById('authClose').onclick=()=>authPanel.classList.remove('show');
 authPanel.addEventListener('click',e=>{if(e.target===authPanel)authPanel.classList.remove('show');});
 document.getElementById('authSend').onclick=async()=>{const email=authEmail.value.trim();if(!email){authNote.textContent='请先输入邮箱地址。';return;}const b=document.getElementById('authSend');b.disabled=true;authNote.textContent='正在发送…';try{const {error}=await supabaseClient.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error;authCodeInput.style.display='block';document.getElementById('authVerify').style.display='block';authNote.textContent='验证码已发送，请查看邮箱。';}catch(e){authNote.textContent=e.message||'发送失败，请稍后重试。';}finally{b.disabled=false;}};
-document.getElementById('authVerify').onclick=async()=>{const email=authEmail.value.trim(),token=authCodeInput.value.trim();if(!token){authNote.textContent='请输入邮箱收到的验证码。';return;}const b=document.getElementById('authVerify');b.disabled=true;authNote.textContent='正在验证…';try{const {data,error}=await supabaseClient.auth.verifyOtp({email,token,type:'email'});if(error)throw error;signedInUser=data.user;document.getElementById('account').textContent='已登录';authNote.textContent='登录成功！';setTimeout(()=>authPanel.classList.remove('show'),700);}catch(e){authNote.textContent=e.message||'验证码验证失败。';}finally{b.disabled=false;}};
-supabaseClient.auth.getSession().then(({data})=>{if(data.session?.user){signedInUser=data.session.user;document.getElementById('account').textContent='已登录';}});
+document.getElementById('authVerify').onclick=async()=>{const email=authEmail.value.trim(),token=authCodeInput.value.trim();if(!token){authNote.textContent='请输入邮箱收到的验证码。';return;}const b=document.getElementById('authVerify');b.disabled=true;authNote.textContent='正在验证…';try{const {data,error}=await supabaseClient.auth.verifyOtp({email,token,type:'email'});if(error)throw error;signedInUser=data.user;document.getElementById('account').textContent='已登录';authNote.textContent='登录成功！正在加载你的聊天记录…';loadLatestChat();setTimeout(()=>authPanel.classList.remove('show'),1200);}catch(e){authNote.textContent=e.message||'验证码验证失败。';}finally{b.disabled=false;}};
+supabaseClient.auth.getSession().then(({data})=>{if(data.session?.user){signedInUser=data.session.user;document.getElementById('account').textContent='已登录';loadLatestChat();}});
 
 let conversation=[];
+let currentChatId=null;
+async function saveConversation(){
+  if(!signedInUser||!conversation.length)return;
+  const messages=conversation.map(m=>({role:m.role,content:String(m.content||'')}));
+  const firstUser=messages.find(m=>m.role==='user');
+  const title=(firstUser?.content||'新对话').slice(0,40);
+  const payload={user_id:signedInUser.id,title,messages,updated_at:new Date().toISOString()};
+  try{
+    if(currentChatId){
+      const {error}=await supabaseClient.from('chat_history').update(payload).eq('id',currentChatId).eq('user_id',signedInUser.id);
+      if(error)throw error;
+    }else{
+      const {data,error}=await supabaseClient.from('chat_history').insert(payload).select('id').single();
+      if(error)throw error;
+      currentChatId=data.id;
+    }
+    statusEl.textContent='已连接 · 聊天已保存';
+  }catch(error){
+    console.error('聊天记录保存失败：',error);
+    statusEl.textContent='已连接 · 保存失败，请稍后重试';
+  }
+}
+async function loadLatestChat(){
+  if(!signedInUser)return;
+  try{
+    const {data,error}=await supabaseClient.from('chat_history').select('id,title,messages').eq('user_id',signedInUser.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+    if(error)throw error;
+    if(!data||!Array.isArray(data.messages)||!data.messages.length){statusEl.textContent='已登录 · 新对话';return;}
+    currentChatId=data.id;
+    conversation=data.messages.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').slice(-20);
+    log.replaceChildren();
+    conversation.forEach(m=>bubble(m.role==='assistant'?'ai':'me',m.content));
+    statusEl.textContent='已登录 · 已恢复最近一次对话';
+  }catch(error){
+    console.error('聊天记录加载失败：',error);
+    statusEl.textContent='已登录 · 聊天记录加载失败';
+  }
+}
 let isSending=false;
 const sendBtn=document.getElementById('send');
-document.getElementById('clear').onclick=()=>{conversation=[];log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
+document.getElementById('clear').onclick=()=>{conversation=[];currentChatId=null;log.replaceChildren();const w=document.createElement('section');w.className='welcome';w.innerHTML='<h2>重新开始。</h2><p>这次想聊点什么？</p>';log.append(w);statusEl.textContent='新对话已开始'};
 
 document.getElementById('form').addEventListener('submit',async e=>{
 e.preventDefault();
@@ -67,9 +105,10 @@ const data=await r.json();
 if(!r.ok)throw new Error(data.error||'连接失败');
 const answer=data.reply||'AI 暂时没有回复';
 thinking.remove();typeText(reply.querySelector('.bubble-text'),answer);
-conversation.push({role:'user',content:t},{role:'assistant',content:answer});
+conversation.push({role:'user',content:t||(imageToSend?'[用户发送了一张图片]':'' )},{role:'assistant',content:answer});
 conversation=conversation.slice(-20);
-statusEl.textContent='已连接';
+await saveConversation();
+if(!signedInUser)statusEl.textContent='已连接';
 if(speak)say(answer);
 }catch(err){
 let errorText='服务暂时不可用，请稍后重试。';
