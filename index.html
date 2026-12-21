@@ -96,9 +96,12 @@ inp.value='';
 const reply=bubble('ai','');const thinking=document.createElement('div');thinking.className='thinking';thinking.innerHTML='<span>正在思考</span><span class="thinking-dots"><i></i><i></i><i></i></span>';reply.append(thinking);
 statusEl.textContent='正在连接 AI…';
 try{
+const {data:{session}}=await supabaseClient.auth.getSession();
+const requestHeaders={'Content-Type':'application/json'};
+if(session?.access_token)requestHeaders.Authorization='Bearer '+session.access_token;
 const r=await fetch('https://kaishui-ai.kaishuizha.workers.dev/',{
 method:'POST',
-headers:{'Content-Type':'application/json'},
+headers:requestHeaders,
 body:JSON.stringify({messages:[...conversation,{role:'user',content:t||(imageToSend?'请分析这张图片。':'')}].slice(-20),image:imageToSend})
 });
 const data=await r.json();
