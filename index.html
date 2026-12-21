@@ -73,7 +73,7 @@ async function loadLatestChat(){
     statusEl.textContent='已登录 · 已恢复最近一次对话';
   }catch(error){
     console.error('聊天记录加载失败：',error);
-    statusEl.textContent='已登录 · 聊天记录加载失败';
+    statusEl.textContent='已登录 · 加载失败：'+(error.message||error.code||'未知错误');
   }
 }
 let isSending=false;
