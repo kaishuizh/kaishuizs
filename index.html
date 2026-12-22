@@ -40,6 +40,9 @@ header,form{border-color:#e5e5e2}
 .auth-actions .secondary{background:#fff;color:#171717;border-color:#e5e5e2}
 .auth-note{color:#555}
 
+
+/* The green square is baked into the logo image itself; convert the image pixels too */
+.logo,.welcome-mark{filter:grayscale(1) brightness(1.5) contrast(1.1)!important}
 /* Force all introduction / welcome accents to monochrome */
 .hero,.hero *,.welcome,.welcome *,.welcome-mark,.eyebrow,.hero .eyebrow{--lime:#171717!important;color:inherit}
 .hero .eyebrow,.eyebrow,.welcome-mark,.welcome .eyebrow{color:#171717!important}
