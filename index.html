@@ -76,6 +76,38 @@ header,form{border-color:#e5e5e2}
 .hero::before,.hero::after,.welcome::before,.welcome::after{background:#171717!important;border-color:#e5e5e2!important}
 .chip,.welcome .chip{background:#f5f5f3!important;color:#333!important;border-color:#e5e5e2!important}
 
+/* iOS-inspired Liquid Glass treatment for the bottom composer */
+#form{
+  background:rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:saturate(180%) blur(22px);
+  backdrop-filter:saturate(180%) blur(22px);
+  border:1px solid rgba(255,255,255,.78)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9);
+}
+#form .attach,#form .generate-btn,#form #inp,#form .send{
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 3px 10px rgba(0,0,0,.045);
+}
+#form .attach,#form .generate-btn,#form #inp{
+  background:rgba(255,255,255,.58)!important;
+  border:1px solid rgba(210,210,210,.58)!important;
+  color:#171717!important;
+}
+#form .send{
+  background:rgba(23,23,23,.88)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #form,#form .attach,#form .generate-btn,#form #inp{background:#fff!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  #form,#form .attach,#form .generate-btn,#form #inp,#form .send{
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  }
+}
+
 /* Keep every corner of KAISHUI reply bubbles equally rounded */
 #log .bubble.ai{
   border-radius:18px 18px 18px 18px!important;
