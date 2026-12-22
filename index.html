@@ -207,6 +207,14 @@ header,form{border-color:#e5e5e2}
   }
 }
 
+
+/* Prevent chat messages from being vertically compressed in the scroll column */
+#log .bubble{
+  flex:0 0 auto!important;
+  min-height:max-content!important;
+  height:auto!important;
+  transform-origin:center;
+}
 /* Keep every corner of KAISHUI reply bubbles equally rounded */
 #log .bubble.ai{
   border-radius:18px 18px 18px 18px!important;
