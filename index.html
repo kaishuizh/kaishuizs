@@ -41,6 +41,24 @@ header,form{border-color:#e5e5e2}
 .auth-note{color:#555}
 
 
+/* Softer, rounder chat composer */
+#inp{
+  border-radius:26px!important;
+  min-height:54px;
+  padding-left:20px;
+  padding-right:20px;
+  background:#fff;
+  border-color:#e2e2df;
+  box-shadow:0 2px 8px rgba(0,0,0,.025);
+}
+#inp:focus{
+  border-color:#b8b8b4!important;
+  box-shadow:0 0 0 3px rgba(0,0,0,.045);
+}
+.attach,.generate-btn,.send{
+  border-radius:19px!important;
+}
+
 /* The green square is baked into the logo image itself; convert the image pixels too */
 .logo,.welcome-mark{filter:grayscale(1) brightness(1.5) contrast(1.1)!important}
 /* Force all introduction / welcome accents to monochrome */
