@@ -538,7 +538,7 @@ const data=await r.json();
 if(!r.ok)throw new Error(data.error||'连接失败');
 const answer=data.reply||'AI 暂时没有回复';
 thinking.remove();typeText(reply.querySelector('.bubble-text'),answer);
-conversation.push({role:'user',content:t||(imageToSend?'[用户发送了一张图片]':'' )},{role:'assistant',content:answer});
+conversation.push({role:'user',content:t||(imageToSend?'[用户发送了一张图片]':fileToSend?'[附件：'+fileToSend.name+']':'')},{role:'assistant',content:answer});
 conversation=conversation.slice(-20);
 await saveConversation();
 if(!signedInUser)statusEl.textContent='已连接';
