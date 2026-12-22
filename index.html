@@ -208,6 +208,18 @@ header,form{border-color:#e5e5e2}
 }
 
 
+/* Keep the end of long replies clear of the bottom composer on iPhone */
+#log{
+  padding-bottom:180px!important;
+  scroll-padding-bottom:180px!important;
+}
+#log .bubble-text{
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+}
+
 /* Prevent chat messages from being vertically compressed in the scroll column */
 #log .bubble{
   flex:0 0 auto!important;
@@ -267,7 +279,11 @@ function typeText(el,text){
       const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
       if(nearBottom)log.scrollTop=log.scrollHeight;
     }
-    if(i<chars.length)requestAnimationFrame(step);
+    if(i<chars.length){
+      requestAnimationFrame(step);
+    }else{
+      requestAnimationFrame(()=>{ if(el.isConnected) log.scrollTop=log.scrollHeight; });
+    }
   }
   requestAnimationFrame(step);
 }
