@@ -338,7 +338,7 @@ function typeText(el,text){
   }
   requestAnimationFrame(step);
 }
-function say(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}
+function say(t){if(!('speechSynthesis'in window))return;if(window.KAISHUI_SPEAK){window.KAISHUI_SPEAK(t);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=0.92;u.pitch=0.82;speechSynthesis.speak(u)}
 document.getElementById('voice').onclick=function(){speak=!speak;this.textContent='朗读：'+(speak?'开':'关');if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()};
 
 const supabaseClient=window.supabase.createClient('https://ynlqacssvmgpkhjlnwtg.supabase.co','sb_publishable_jTI9d2O2b9PppWBfk8HS4w_evJu7Uq3');
@@ -545,37 +545,28 @@ sendBtn.textContent='发送 ↗';
 </script>
 <script>
 (function () {
-  let selectedVoice = null;
-
   function speak(text) {
     if (!window.speechSynthesis) return;
-
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = speechSynthesis.getVoices();
+    utterance.lang = 'zh-CN';
 
-    const isEnglish = /^[\x00-\x7F\s]*$/.test(text);
+    const voices = window.speechSynthesis.getVoices();
+    const chineseVoices = voices.filter(v => /^zh([_-]|$)/i.test(v.lang));
+    const maleVoice = chineseVoices.find(v => /male|man|男/i.test(v.name));
+    const localChineseVoice = chineseVoices.find(v => v.localService) || chineseVoices[0];
 
-  selectedVoice = voices.find(v =>
-  isEnglish
-    ? /^en[-_]GB/i.test(v.lang)
-    : /^zh[-_]CN/i.test(v.lang)
-);
+    if (maleVoice || localChineseVoice) {
+      utterance.voice = maleVoice || localChineseVoice;
+    }
 
-if (!selectedVoice) {
-  selectedVoice = voices.find(v =>
-    isEnglish ? /^en/i.test(v.lang) : /^zh/i.test(v.lang)
-  );
-}
+    // JARVIS-inspired delivery: calm, measured, and slightly lower-pitched.
+    utterance.rate = 0.92;
+    utterance.pitch = 0.78;
+    utterance.volume = 1;
 
-if (selectedVoice) utterance.voice = selectedVoice;
-
-    
-    utterance.rate = 0.90;
-    utterance.pitch = 0.95;
-
-    speechSynthesis.speak(utterance);
+    window.speechSynthesis.speak(utterance);
   }
 
   window.KAISHUI_SPEAK = speak;
