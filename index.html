@@ -108,6 +108,99 @@ header,form{border-color:#e5e5e2}
   }
 }
 
+/* Refined iPhone Liquid Glass composer: layered translucency and tactile feedback */
+#form{
+  position:relative;
+  isolation:isolate;
+  gap:10px!important;
+  margin:5px 0 9px!important;
+  padding:9px!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  border-radius:30px!important;
+  background:rgba(250,250,249,.66)!important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    0 10px 32px rgba(0,0,0,.075),
+    0 2px 8px rgba(0,0,0,.035),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(255,255,255,.42);
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#form::before{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:28px;
+  pointer-events:none;
+  z-index:-1;
+  background:linear-gradient(145deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(255,255,255,.16));
+}
+#form .attach,#form .generate-btn,#form #inp,#form .send{
+  min-height:52px;
+  border-radius:22px!important;
+  transition:transform .16s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#form .attach,#form .generate-btn{
+  background:rgba(255,255,255,.68)!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  color:#242424!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 2px 8px rgba(0,0,0,.045);
+}
+#form #inp{
+  min-width:0;
+  background:rgba(255,255,255,.58)!important;
+  border:1px solid rgba(255,255,255,.8)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.025);
+}
+#form #inp:focus{
+  background:rgba(255,255,255,.88)!important;
+  border-color:rgba(130,130,130,.28)!important;
+  box-shadow:0 0 0 3px rgba(0,0,0,.045),inset 0 1px 0 #fff;
+}
+#form .send{
+  background:linear-gradient(155deg,rgba(48,48,48,.96),rgba(12,12,12,.94))!important;
+  border:1px solid rgba(255,255,255,.52)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.14);
+}
+@media(hover:hover){
+  #form .attach:hover,#form .generate-btn:hover{
+    background:rgba(255,255,255,.96)!important;
+    box-shadow:inset 0 1px 0 #fff,0 4px 13px rgba(0,0,0,.07);
+  }
+  #form .send:hover{filter:brightness(1.12)}
+}
+#form .attach:active,#form .generate-btn:active,#form .send:active{
+  transform:scale(.96);
+}
+@media(prefers-color-scheme:dark){
+  #form{
+    background:rgba(35,35,37,.72)!important;
+    border-color:rgba(255,255,255,.16)!important;
+    box-shadow:0 10px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  #form::before{background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 55%,rgba(255,255,255,.04))}
+  #form .attach,#form .generate-btn,#form #inp{
+    background:rgba(255,255,255,.1)!important;
+    border-color:rgba(255,255,255,.16)!important;
+    color:#f5f5f5!important;
+  }
+  #form #inp::placeholder{color:rgba(255,255,255,.48)}
+  #form #inp:focus{background:rgba(255,255,255,.16)!important}
+  #form .send{background:linear-gradient(155deg,#f4f4f4,#d9d9d9)!important;color:#171717!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #form,#form .attach,#form .generate-btn,#form #inp,#form .send{transition:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  #form{background:#f7f7f5!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #form .attach,#form .generate-btn,#form #inp{background:#fff!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+  @media(prefers-color-scheme:dark){
+    #form{background:#242426!important}
+    #form .attach,#form .generate-btn,#form #inp{background:#353538!important}
+  }
+}
+
 /* Keep every corner of KAISHUI reply bubbles equally rounded */
 #log .bubble.ai{
   border-radius:18px 18px 18px 18px!important;
