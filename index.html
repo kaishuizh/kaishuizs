@@ -447,15 +447,42 @@ textarea#inp::-webkit-input-placeholder{color:#777!important;opacity:1!important
 }
 
 
-/* Force clearly rounded capsule corners on all four tool buttons */
+/* Smaller, softer capsule-style quick action buttons */
 div.composer-tools button#toolGenerateImage,
 div.composer-tools button#toolCamera,
 div.composer-tools button#toolAttachment,
 div.composer-tools button#toolVideo{
   -webkit-appearance:none!important;
   appearance:none!important;
+  min-height:46px!important;
+  height:46px!important;
+  padding:0 8px!important;
+  font-size:13px!important;
+  gap:5px!important;
   border-radius:9999px!important;
   overflow:hidden!important;
+}
+div.composer-tools button#toolGenerateImage span,
+div.composer-tools button#toolCamera span,
+div.composer-tools button#toolAttachment span,
+div.composer-tools button#toolVideo span{
+  font-size:20px!important;
+}
+@media(max-width:390px){
+  div.composer-tools button#toolGenerateImage,
+  div.composer-tools button#toolCamera,
+  div.composer-tools button#toolAttachment,
+  div.composer-tools button#toolVideo{
+    min-height:43px!important;
+    height:43px!important;
+    padding:0 6px!important;
+    font-size:12px!important;
+    gap:4px!important;
+  }
+  div.composer-tools button#toolGenerateImage span,
+  div.composer-tools button#toolCamera span,
+  div.composer-tools button#toolAttachment span,
+  div.composer-tools button#toolVideo span{font-size:18px!important}
 }
 
 </style></head><body><div class="app">
