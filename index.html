@@ -300,17 +300,21 @@ header,form{border-color:#e5e5e2}
   border-radius:16px!important;
 }
 
-/* Flat horizontal composer expansion: no upward growth */
+/* Smooth horizontal composer expansion using GPU-friendly transforms and grid tracks */
 #form{
+  display:grid!important;
+  grid-template-columns:48px 54px minmax(0,1fr) 58px;
+  column-gap:10px!important;
   height:72px!important;
   min-height:72px!important;
   align-items:center!important;
   overflow:hidden;
-  transition:box-shadow .24s ease,border-color .24s ease,background .24s ease!important;
+  transition:grid-template-columns .32s cubic-bezier(.22,.75,.2,1),column-gap .32s cubic-bezier(.22,.75,.2,1),box-shadow .24s ease,border-color .24s ease,background .24s ease!important;
+  will-change:grid-template-columns;
 }
 #form #inp{
   display:block;
-  flex:1 1 0%;
+  width:100%;
   min-width:0;
   height:52px!important;
   min-height:52px!important;
@@ -321,14 +325,23 @@ header,form{border-color:#e5e5e2}
   overflow-y:auto;
   font-family:inherit;
   font-size:15px;
-  transition:flex .28s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease!important;
 }
 #form .attach,#form .generate-btn{
-  flex:0 0 auto;
+  width:100%;
+  min-width:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  margin:0!important;
   opacity:1;
-  transition:opacity .2s ease,transform .24s ease,width .28s ease,min-width .28s ease,padding .28s ease,margin .28s ease!important;
+  overflow:hidden;
+  transition:opacity .16s ease,transform .2s ease!important;
+  will-change:opacity,transform;
 }
 #form.expanded{
+  display:grid!important;
+  grid-template-columns:0px 0px minmax(0,1fr) 58px;
+  column-gap:0px!important;
   height:72px!important;
   min-height:72px!important;
   align-items:center!important;
@@ -337,19 +350,11 @@ header,form{border-color:#e5e5e2}
 }
 #form.expanded .attach,#form.expanded .generate-btn{
   opacity:0;
-  width:0;
-  min-width:0;
-  padding-left:0!important;
-  padding-right:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  overflow:hidden;
   pointer-events:none;
   transform:scale(.88);
 }
 #form.expanded #inp{
-  flex:1 1 auto;
-  width:auto;
+  width:100%;
   height:52px!important;
   min-height:52px!important;
   max-height:52px!important;
@@ -363,16 +368,15 @@ header,form{border-color:#e5e5e2}
   right:auto;
   bottom:auto;
   z-index:1;
-  flex:0 0 auto;
   min-width:58px;
   height:52px;
   min-height:52px;
   border-radius:19px!important;
-  animation:composerSendIn .22s ease both;
+  animation:composerSendIn .2s ease both;
 }
-@keyframes composerSendIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes composerSendIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
-  #form,#form #inp,#form .attach,#form .generate-btn{transition:none!important}
+  #form,#form #inp,#form .attach,#form .generate-btn{transition:none!important;will-change:auto}
   #form.expanded .send{animation:none}
 }
 </style></head><body><div class="app">
