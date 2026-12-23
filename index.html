@@ -252,6 +252,16 @@ header,form{border-color:#e5e5e2}
   clip-path:none!important;
 }
 
+/* Reduce unused side margins on iPhone and let chat bubbles use the page width */
+@media(max-width:700px){
+  .app{padding-left:7px!important;padding-right:7px!important}
+  #log{padding-left:1px!important;padding-right:1px!important}
+  #log>.bubble{
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
+
 /* Replace flex-item message sizing with normal document flow on mobile */
 @media(max-width:700px){
   #log{
