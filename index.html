@@ -447,13 +447,15 @@ textarea#inp::-webkit-input-placeholder{color:#777!important;opacity:1!important
 }
 
 
-/* Round the quick-action buttons more */
-.composer-tools button,
-.composer-tools button#toolGenerateImage,
-.composer-tools button#toolCamera,
-.composer-tools button#toolAttachment,
-.composer-tools button#toolVideo{
-  border-radius:30px!important;
+/* Force clearly rounded capsule corners on all four tool buttons */
+div.composer-tools button#toolGenerateImage,
+div.composer-tools button#toolCamera,
+div.composer-tools button#toolAttachment,
+div.composer-tools button#toolVideo{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  border-radius:9999px!important;
+  overflow:hidden!important;
 }
 
 </style></head><body><div class="app">
