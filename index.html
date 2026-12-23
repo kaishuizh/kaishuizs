@@ -608,7 +608,7 @@ const supabaseClient=window.supabase.createClient('https://ynlqacssvmgpkhjlnwtg.
 const authPanel=document.getElementById('authPanel'),authEmail=document.getElementById('authEmail'),authCodeInput=document.getElementById('authCode'),authNote=document.getElementById('authNote');
 const featurePanel=document.getElementById('featurePanel'),featureContent=document.getElementById('featureContent'),featureTitle=document.getElementById('featureTitle');
 const featureNames={profile:'个人中心',settings:'设置',about:'关于 KAISHUI',history:'对话历史',messages:'消息中心'};
-function openFeature(name){featureTitle.textContent=featureNames[name]||'个人中心';featurePanel.classList.add('show');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));renderFeature(name);}
+function openFeature(name){featureTitle.textContent=featureNames[name]||'个人中心';featurePanel.hidden=false;featurePanel.style.display='flex';featurePanel.style.visibility='visible';featurePanel.style.opacity='1';featurePanel.style.zIndex='99999';featurePanel.classList.add('show');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));renderFeature(name);}
 async function getAnnouncements(){
  const response=await fetch('https://kaishui-ai.kaishuizha.workers.dev/announcements',{cache:'no-store'});
  const data=await response.json();
