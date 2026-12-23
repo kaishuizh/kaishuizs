@@ -300,67 +300,79 @@ header,form{border-color:#e5e5e2}
   border-radius:16px!important;
 }
 
-/* Expand the composer over the bottom tools when the message field is active */
-#form{transition:height .24s cubic-bezier(.2,.8,.2,1),padding .24s ease,box-shadow .24s ease!important}
+/* Flat horizontal composer expansion: no upward growth */
+#form{
+  height:72px!important;
+  min-height:72px!important;
+  align-items:center!important;
+  overflow:hidden;
+  transition:box-shadow .24s ease,border-color .24s ease,background .24s ease!important;
+}
 #form #inp{
   display:block;
-  height:52px;
-  min-height:52px;
-  max-height:112px;
-  padding:15px 18px;
+  flex:1 1 0%;
+  min-width:0;
+  height:52px!important;
+  min-height:52px!important;
+  max-height:52px!important;
+  padding:0 18px!important;
   line-height:1.45;
   resize:none;
   overflow-y:auto;
   font-family:inherit;
   font-size:15px;
-  transition:height .22s ease,min-height .22s ease,background .2s ease,border-color .2s ease!important;
+  transition:flex .28s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+#form .attach,#form .generate-btn{
+  flex:0 0 auto;
+  opacity:1;
+  transition:opacity .2s ease,transform .24s ease,width .28s ease,min-width .28s ease,padding .28s ease,margin .28s ease!important;
 }
 #form.expanded{
-  height:148px;
-  min-height:148px;
-  align-items:flex-end;
-  padding:10px!important;
-  box-shadow:0 12px 38px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.98)!important;
-}
-#form.expanded #inp{
-  position:absolute;
-  left:10px;
-  right:10px;
-  top:10px;
-  width:calc(100% - 20px);
-  height:126px;
-  min-height:126px;
-  max-height:126px;
-  padding:14px 16px 58px;
-  border-radius:22px!important;
-  background:rgba(255,255,255,.94)!important;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.025),0 2px 10px rgba(0,0,0,.035)!important;
+  height:72px!important;
+  min-height:72px!important;
+  align-items:center!important;
+  padding:9px!important;
+  box-shadow:0 10px 32px rgba(0,0,0,.11),inset 0 1px 0 rgba(255,255,255,.98)!important;
 }
 #form.expanded .attach,#form.expanded .generate-btn{
   opacity:0;
   width:0;
   min-width:0;
-  padding-left:0;
-  padding-right:0;
-  margin:0;
+  padding-left:0!important;
+  padding-right:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
   overflow:hidden;
   pointer-events:none;
-  transform:translateY(7px) scale(.92);
+  transform:scale(.88);
+}
+#form.expanded #inp{
+  flex:1 1 auto;
+  width:auto;
+  height:52px!important;
+  min-height:52px!important;
+  max-height:52px!important;
+  border-radius:26px!important;
+  padding:0 18px!important;
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.045)!important;
 }
 #form.expanded .send{
-  position:absolute;
-  right:12px;
-  bottom:12px;
-  z-index:2;
-  min-width:76px;
-  height:40px;
-  min-height:40px;
-  border-radius:16px!important;
+  position:relative;
+  right:auto;
+  bottom:auto;
+  z-index:1;
+  flex:0 0 auto;
+  min-width:58px;
+  height:52px;
+  min-height:52px;
+  border-radius:19px!important;
   animation:composerSendIn .22s ease both;
 }
-@keyframes composerSendIn{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes composerSendIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
-  #form,#form #inp{transition:none!important}
+  #form,#form #inp,#form .attach,#form .generate-btn{transition:none!important}
   #form.expanded .send{animation:none}
 }
 </style></head><body><div class="app">
@@ -380,7 +392,7 @@ header,form{border-color:#e5e5e2}
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),statusEl=document.getElementById('status');
 const composer=document.getElementById('form');
-function resizeComposerInput(){inp.style.height='52px';inp.style.height=Math.min(inp.scrollHeight,112)+'px';}
+function resizeComposerInput(){inp.style.height='52px';}
 inp.addEventListener('focus',()=>{composer.classList.add('expanded');resizeComposerInput();});
 inp.addEventListener('input',resizeComposerInput);
 inp.addEventListener('blur',()=>{setTimeout(()=>{if(!inp.value.trim()){composer.classList.remove('expanded');inp.style.height='52px';}},140);});
