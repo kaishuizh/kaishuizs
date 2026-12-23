@@ -703,8 +703,9 @@ async function renderFeature(name){
  }
 }
 document.querySelectorAll('.pages-nav [data-page],.feature-tabs [data-page]').forEach(button=>button.addEventListener('click',()=>openFeature(button.dataset.page)));document.getElementById('messageCenterButton').onclick=function(event){event.preventDefault();event.stopPropagation();openFeature('messages');};
-document.getElementById('featureClose').onclick=()=>featurePanel.classList.remove('show');
-featurePanel.addEventListener('click',e=>{if(e.target===featurePanel)featurePanel.classList.remove('show');});
+function closeFeature(){featurePanel.classList.remove('show');featurePanel.style.display='none';featurePanel.hidden=true;}
+document.getElementById('featureClose').onclick=closeFeature;
+featurePanel.addEventListener('click',e=>{if(e.target===featurePanel)closeFeature();});
 
 if(new URLSearchParams(location.search).get('login')==='1'){authPanel.classList.add('show');authNote.textContent='请登录你的 KAISHUI 账号。';}
 let signedInUser=null;
