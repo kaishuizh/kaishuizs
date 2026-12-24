@@ -1432,13 +1432,26 @@ header>.head-actions>.iconbtn:active{
 }
 .site-menu:not([hidden]){
   display:flex!important;
-  gap:6px!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  overflow:visible!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:4px!important;
+  width:min(250px,calc(100vw - 28px))!important;
+  padding:8px!important;
+  border:1px solid #e5e5e2!important;
+  border-radius:18px!important;
+  background:#fff!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.16)!important;
+  overflow:hidden!important;
   box-sizing:border-box!important;
+}
+.site-menu:not([hidden])>a{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  justify-content:flex-start!important;
+  white-space:nowrap!important;
 }
 header>.head-actions>.iconbtn{
   border:1px solid #e5e5e2!important;
