@@ -1298,3 +1298,43 @@ inp.style.height='52px';
 })();
 </script>
 </body></html>
+
+<style>
+
+/* Restore the top navigation controls as a single visible row */
+header{
+  display:flex!important;position:relative!important;align-items:center!important;
+  justify-content:flex-start!important;gap:8px!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  padding-left:0!important;overflow:visible!important;
+}
+header>#siteMenuButton{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+  height:40px!important;margin:0!important;
+}
+header>.brand{display:none!important}
+header>.head-actions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;
+  align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:5px!important;
+}
+header>.head-actions>.iconbtn{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;
+  height:42px!important;margin:0!important;padding:0 3px!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;font-size:clamp(10px,2.8vw,13px)!important;
+}
+header>.head-actions>#messageCenterButton{flex:1.2 1 0!important}
+header>.head-actions>#account{flex:.85 1 0!important}
+header>.head-actions>#voice{flex:1.05 1 0!important}
+header>.head-actions>#clear{flex:.9 1 0!important}
+@media(max-width:520px){
+  header{gap:6px!important}
+  header>.head-actions{gap:4px!important}
+  header>.head-actions>.iconbtn{height:40px!important;padding:0 2px!important;font-size:clamp(9px,2.65vw,11px)!important}
+}
+
+</style>
