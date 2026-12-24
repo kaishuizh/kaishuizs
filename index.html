@@ -1373,3 +1373,40 @@ header>.head-actions>.iconbtn{
   }
 }
 </style>
+
+<style>
+/* Apple-like segmented header and menu entrance motion */
+header>.head-actions{
+  gap:0!important;
+  padding:3px!important;
+  border:1px solid #e5e5e2!important;
+  border-radius:16px!important;
+  background:#f3f3f1!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+header>.head-actions>.iconbtn{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  min-width:0!important;
+}
+header>.head-actions>.iconbtn+ .iconbtn{
+  border-left:1px solid #dededb!important;
+}
+header>.head-actions>.iconbtn:active{
+  background:rgba(0,0,0,.07)!important;
+}
+.site-menu:not([hidden]){
+  transform-origin:top left;
+  animation:kaishuiMenuEnter .24s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes kaishuiMenuEnter{
+  from{opacity:0;transform:translateY(-9px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-menu:not([hidden]){animation:none!important}
+}
+</style>
