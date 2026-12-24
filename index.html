@@ -1337,6 +1337,12 @@ function makeKaishuiLogoTransparent(mark,source){
   };
   mark.src=source;
 }
+function getKaishuiHomePrompt(){
+  const now=Date.now();
+  if(now>=Date.UTC(2026,11,24,16) && now<Date.UTC(2027,0,1,16))return '圣诞节快乐！';
+  const prompts=['今天有什么安排？','今天想聊些什么？'];
+  return prompts[Math.floor(Math.random()*prompts.length)];
+}
 function renderKaishuiHome(){
   if(!log || log.querySelector('.bubble'))return;
   let home=log.querySelector('.kaishui-home');
@@ -1353,8 +1359,7 @@ function renderKaishuiHome(){
     home.append(mark,prompt);
     log.append(home);
   }
-  const prompts=['今天有什么安排？','今天想聊些什么？'];
-  home.querySelector('.kaishui-home-prompt').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+  home.querySelector('.kaishui-home-prompt').textContent=getKaishuiHomePrompt();
 }
 function resetChatView(message='新对话已开始'){
   conversation=[];currentChatId=null;log.replaceChildren();renderKaishuiHome();
@@ -1520,8 +1525,7 @@ inp.style.height='52px';
       }
       const prompt=document.createElement('p');
       prompt.className='kaishui-home-prompt';
-      const choices=['今天有什么安排？','今天想聊些什么？'];
-      prompt.textContent=choices[Math.floor(Math.random()*choices.length)];
+      prompt.textContent=getKaishuiHomePrompt();
       home.append(mark,prompt);
       log.append(home);
     }
