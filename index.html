@@ -540,8 +540,8 @@ html body .app .composer-tools > button#toolVideo span{
 #log .kaishui-home-mark{
   display:block;width:104px;height:104px;object-fit:contain;
   margin:0 auto 25px;border:0;border-radius:0;background:transparent;
-  filter:grayscale(1) brightness(1.5) contrast(1.1)!important;
-  mix-blend-mode:multiply;
+  filter:none!important;
+  mix-blend-mode:normal!important;
 }
 #log .kaishui-home-prompt{
   margin:0;color:#242424;font-size:20px;line-height:1.5;
@@ -922,18 +922,16 @@ function makeKaishuiLogoTransparent(mark,source){
       const image=ctx.getImageData(0,0,canvas.width,canvas.height);
       const d=image.data;
       for(let i=0;i<d.length;i+=4){
-        const r=d[i],g=d[i+1],b=d[i+2];
-        // Remove the vivid lime background from the original JPEG.
-        const greenDominance=g-Math.max(r,b);
-        if(g>125&&greenDominance>35&&g>r*1.18&&g>b*1.12)d[i+3]=0;
-        else if(g>100&&greenDominance>18&&g>r*1.12&&g>b*1.08){
-          d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(greenDominance-18)/17)));
-        }
+        const brightness=(d[i]+d[i+1]+d[i+2])/3;
+        // The source is a black symbol on a bright lime JPEG background.
+        // Keep dark logo pixels; make every bright background pixel transparent.
+        const alpha=Math.max(0,Math.min(255,Math.round((150-brightness)*5)));
+        d[i]=0;d[i+1]=0;d[i+2]=0;d[i+3]=alpha;
       }
       ctx.putImageData(image,0,0);
       mark.onload=null;
       mark.src=canvas.toDataURL('image/png');
-    }catch(e){console.warn('KAISHUI logo background removal failed',e);}
+    }catch(e){console.warn('KAISHUI logo transparency conversion failed',e);}
   };
   mark.src=source;
 }
