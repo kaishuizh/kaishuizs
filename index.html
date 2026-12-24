@@ -1546,6 +1546,14 @@ header>.head-actions>.iconbtn{
   }
 }
 </style>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", {scope:"./"}).catch(error => console.warn("KAISHUI offline support unavailable:", error));
+  });
+}
+</script>
 </body></html>
 
 <style>
