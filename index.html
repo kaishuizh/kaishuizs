@@ -1377,26 +1377,27 @@ header>.head-actions>.iconbtn{
 <style>
 /* Apple-like segmented header and menu entrance motion */
 header>.head-actions{
-  gap:0!important;
-  padding:3px!important;
-  border:1px solid #e5e5e2!important;
-  border-radius:16px!important;
-  background:#f3f3f1!important;
-  overflow:hidden!important;
-  box-sizing:border-box!important;
-}
-header>.head-actions>.iconbtn{
+  display:flex!important;
+  gap:6px!important;
+  padding:0!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
-  box-shadow:none!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+header>.head-actions>.iconbtn{
+  border:1px solid #e5e5e2!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.045)!important;
   min-width:0!important;
 }
 header>.head-actions>.iconbtn+ .iconbtn{
-  border-left:1px solid #dededb!important;
+  border-left:1px solid #e5e5e2!important;
 }
 header>.head-actions>.iconbtn:active{
-  background:rgba(0,0,0,.07)!important;
+  background:#f1f1ef!important;
 }
 .site-menu:not([hidden]){
   transform-origin:top left;
