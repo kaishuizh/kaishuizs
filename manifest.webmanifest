@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "KAISHUI — AI Chat",
+  "short_name": "KAISHUI",
+  "description": "直率、有主见的 AI 聊天伙伴。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f5",
+  "theme_color": "#f7f7f5",
+  "icons": [
+    {
+      "src": "./icons/kaishui.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
