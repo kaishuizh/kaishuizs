@@ -885,6 +885,14 @@ html,body,button,input,textarea,select{
 #authPanel.show{
   animation:kaiBackdropFadeIn .22s ease-out both;
 }
+@keyframes kaiLoginPopIn{
+  0%{opacity:0;transform:translate3d(0,30px,0) scale(.86);filter:blur(4px)}
+  65%{opacity:1;transform:translate3d(0,-3px,0) scale(1.018);filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+#authPanel.show .auth-card.kai-login-opening{
+  animation:kaiLoginPopIn .56s cubic-bezier(.16,1,.3,1) both!important;
+}
 @media(prefers-reduced-motion:reduce){
   #featurePanel.show,#chatActionsPanel.show,#authPanel.show{animation:none!important}
   #featurePanel.show .feature-card,#chatActionsPanel.show .chat-actions-card,
@@ -1130,7 +1138,15 @@ document.getElementById('creatorVerify').onclick=async()=>{
     button.disabled=false;
   }
 };
-document.getElementById('account').onclick=()=>{authPanel.classList.add('show');authNote.textContent='';};
+document.getElementById('account').onclick=()=>{
+  const card=authPanel.querySelector('.auth-card');
+  authPanel.classList.remove('show');
+  card.classList.remove('kai-login-opening');
+  void card.offsetWidth;
+  authPanel.classList.add('show');
+  card.classList.add('kai-login-opening');
+  authNote.textContent='';
+};
 document.getElementById('authClose').onclick=()=>authPanel.classList.remove('show');
 authPanel.addEventListener('click',e=>{if(e.target===authPanel)authPanel.classList.remove('show');});
 document.getElementById('authSend').onclick=async()=>{const email=authEmail.value.trim();if(!email){authNote.textContent='请先输入邮箱地址。';return;}const b=document.getElementById('authSend');b.disabled=true;authNote.textContent='正在发送登录链接…';try{const {error}=await supabaseClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'https://kaishuizh.github.io/kaishuizs/'}});if(error)throw error;authCodeInput.style.display='none';document.getElementById('authVerify').style.display='none';authNote.textContent='登录链接已发送。请打开最新邮件，点击链接返回 KAISHUI 完成登录。';}catch(e){authNote.textContent=e.message||'发送失败，请稍后重试。';}finally{b.disabled=false;}};
