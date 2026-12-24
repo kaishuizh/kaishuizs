@@ -871,15 +871,25 @@ html,body,button,input,textarea,select{
 #chatActionsPanel.show{
   animation:kaiBackdropFadeIn .2s ease-out both;
 }
-#chatActionsPanel.show .chat-actions-card{
-  animation:kaiDialogIn .38s cubic-bezier(.2,.85,.25,1) both!important;
+@keyframes kaiAppleDialogIn{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.90);filter:blur(2px)}
+  68%{opacity:1;transform:translate3d(0,-2px,0) scale(1.012);filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+#chatActionsPanel.show .chat-actions-card,
+#authPanel.show .auth-card{
+  animation:kaiAppleDialogIn .42s cubic-bezier(.2,.85,.25,1) both!important;
   transform-origin:center;
-  will-change:transform,opacity;
+  will-change:transform,opacity,filter;
+}
+#authPanel.show{
+  animation:kaiBackdropFadeIn .22s ease-out both;
 }
 @media(prefers-reduced-motion:reduce){
-  #featurePanel.show,#chatActionsPanel.show{animation:none!important}
-  #featurePanel.show .feature-card,#chatActionsPanel.show .chat-actions-card{
-    animation:none!important;will-change:auto;
+  #featurePanel.show,#chatActionsPanel.show,#authPanel.show{animation:none!important}
+  #featurePanel.show .feature-card,#chatActionsPanel.show .chat-actions-card,
+  #authPanel.show .auth-card{
+    animation:none!important;will-change:auto;filter:none;
   }
 }
 </style>
