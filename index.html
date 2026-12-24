@@ -973,7 +973,38 @@ else if(ext==='docx'){if(!window.mammoth)throw new Error('Word 阅读组件加�
 else{throw new Error('目前支持图片、PDF、DOCX 和 TXT 文件');}
 extracted=extracted.trim();if(!extracted)throw new Error('没有提取到文字；扫描版 PDF 暂不支持文字识别');if(extracted.length>24000)extracted=extracted.slice(0,24000)+'\n[文件内容过长，后续文字已省略]';selectedImage=null;selectedFile={name:file.name,text:extracted,kind};showAttachment(file,kind,kind.toUpperCase()+' · 已提取 '+extracted.length+' 个字符');statusEl.textContent='文件已读取，可以提问';}catch(error){selectedFile=null;selectedImage=null;imageInput.value='';attachmentPreview.classList.remove('show');attachmentPreview.replaceChildren();statusEl.textContent=error.message||'文件读取失败';}};
 function bubble(role,text){const d=document.createElement('div');d.className='bubble '+role;if(role==='ai'){const tag=document.createElement('div');tag.className='ai-label';tag.textContent='KAISHUI';d.append(tag)}const body=document.createElement('div');body.className='bubble-text';body.textContent=text;d.append(body);log.append(d);log.scrollTop=log.scrollHeight;return d}
-function typeText(el,text){
+function addMessageActions(messageBubble,messageText){
+  if(!messageBubble||!messageText)return;
+  const old=messageBubble.querySelector('.message-actions');if(old)old.remove();
+  const bar=document.createElement('div');bar.className='message-actions';
+  const copy=document.createElement('button');copy.type='button';copy.textContent='复制';copy.setAttribute('aria-label','复制这条回答');
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(messageText);copy.textContent='已复制';}catch(error){const area=document.createElement('textarea');area.value=messageText;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();try{document.execCommand('copy');copy.textContent='已复制';}catch(e){copy.textContent='复制失败';}area.remove();}setTimeout(()=>{if(copy.isConnected)copy.textContent='复制';},1400);};
+  const again=document.createElement('button');again.type='button';again.textContent='重新生成';again.setAttribute('aria-label','重新生成这条回答');
+  again.onclick=()=>regenerateLastAnswer(messageBubble);
+  bar.append(copy,again);messageBubble.append(bar);
+}
+async function regenerateLastAnswer(messageBubble){
+  if(isSending)return;
+  if(!Array.isArray(conversation)||conversation.length<2||conversation[conversation.length-1]?.role!=='assistant')return;
+  const previous=conversation[conversation.length-1].content||'';
+  const body=messageBubble.querySelector('.bubble-text');if(!body)return;
+  isSending=true;sendBtn.disabled=true;sendBtn.setAttribute('aria-label','正在重新生成');
+  const actions=messageBubble.querySelector('.message-actions');if(actions)actions.remove();
+  body.textContent='';
+  const thinking=document.createElement('div');thinking.className='thinking';thinking.innerHTML='<span class="thinking-mark" role="img" aria-label="KAISHUI 正在思考"><span class="thinking-orbit"></span><span class="thinking-k">K</span></span>';
+  messageBubble.append(thinking);statusEl.textContent='正在重新生成…';
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    const headers={'Content-Type':'application/json'};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
+    const response=await fetch('https://kaishui-ai.kaishuizha.workers.dev/',{method:'POST',headers,body:JSON.stringify({messages:conversation.slice(0,-1),image:null})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'重新生成失败');
+    const answer=data.reply||'AI 暂时没有回复';conversation[conversation.length-1].content=answer;
+    thinking.remove();typeText(body,answer,()=>addMessageActions(messageBubble,answer));
+    await saveConversation();if(!signedInUser)statusEl.textContent='已连接';if(speak)say(answer);
+  }catch(error){thinking.remove();body.textContent=previous;addMessageActions(messageBubble,previous);statusEl.textContent='重新生成失败：'+(error.message||'请稍后重试');}
+  finally{isSending=false;sendBtn.disabled=false;sendBtn.setAttribute('aria-label','发送消息');}
+}
+function typeText(el,text,onComplete){
   el.textContent='';
   const chars=Array.from(text);
   let i=0;
@@ -1000,7 +1031,7 @@ function typeText(el,text){
     if(i<chars.length){
       requestAnimationFrame(step);
     }else{
-      requestAnimationFrame(()=>{ if(el.isConnected) log.scrollTop=log.scrollHeight; });
+      requestAnimationFrame(()=>{ if(el.isConnected){log.scrollTop=log.scrollHeight;if(typeof onComplete==='function')onComplete();} });
     }
   }
   requestAnimationFrame(step);
@@ -1011,8 +1042,10 @@ document.getElementById('voice').onclick=function(){speak=!speak;localStorage.se
 const supabaseClient=window.supabase.createClient('https://ynlqacssvmgpkhjlnwtg.supabase.co','sb_publishable_jTI9d2O2b9PppWBfk8HS4w_evJu7Uq3');
 const authPanel=document.getElementById('authPanel'),authEmail=document.getElementById('authEmail'),authCodeInput=document.getElementById('authCode'),authNote=document.getElementById('authNote');
 const featurePanel=document.getElementById('featurePanel'),featureContent=document.getElementById('featureContent'),featureTitle=document.getElementById('featureTitle');
+function applyKaishuiTheme(theme){const value=theme==='dark'?'dark':'light';document.documentElement.setAttribute('data-kaishui-theme',value);localStorage.setItem('kaishui_theme',value);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=value==='dark'?'#111111':'#f7f7f5';return value;}
+let kaishuiTheme=applyKaishuiTheme(localStorage.getItem('kaishui_theme')||'light');
 const featureNames={profile:'个人中心',settings:'设置',about:'关于 KAISHUI',history:'对话历史',messages:'消息中心'};
-function openFeature(name){featureTitle.textContent=featureNames[name]||'个人中心';featurePanel.hidden=false;featurePanel.style.display='flex';featurePanel.style.visibility='visible';featurePanel.style.opacity='1';featurePanel.style.zIndex='99999';featurePanel.classList.add('show');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));renderFeature(name);}
+function openFeature(name){featureTitle.textContent=featureNames[name]||'个人中心';featurePanel.hidden=false;featurePanel.style.display='flex';featurePanel.style.visibility='visible';featurePanel.style.opacity='1';featurePanel.style.zIndex='99999';featurePanel.classList.add('show');featureContent.classList.remove('kai-page-enter');void featureContent.offsetWidth;featureContent.classList.add('kai-page-enter');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));renderFeature(name);}
 async function getAnnouncements(){
  const response=await fetch('https://kaishui-ai.kaishuizha.workers.dev/announcements',{cache:'no-store'});
  const data=await response.json();
@@ -1095,7 +1128,8 @@ async function renderFeature(name){
   else document.getElementById('featureLogin').onclick=()=>{featurePanel.classList.remove('show');authPanel.classList.add('show');authNote.textContent='请登录你的 KAISHUI 账号。';};
  }else if(name==='settings'){
   const enabled=localStorage.getItem('kaishui_speak')==='true';
-  featureContent.innerHTML='<div class="feature-row"><div><strong>默认朗读</strong><div class="feature-muted">开启后，KAISHUI 回复完成时会自动朗读。</div></div><input id="featureSpeak" type="checkbox" style="width:22px;height:22px"></div><p class="feature-muted" id="featureSettingNote">设置保存在当前设备。</p>';
+  featureContent.innerHTML='<div class="feature-row"><div><strong>外观主题</strong><div class="feature-muted">切换 KAISHUI 的浅色或深色界面。</div></div><select id="featureTheme" aria-label="选择外观主题"><option value="light">浅色</option><option value="dark">深色</option></select></div><div class="feature-row"><div><strong>默认朗读</strong><div class="feature-muted">开启后，KAISHUI 回复完成时会自动朗读。</div></div><input id="featureSpeak" type="checkbox" style="width:22px;height:22px"></div><p class="feature-muted" id="featureSettingNote">设置保存在当前设备。</p>';
+  const themeSelect=document.getElementById('featureTheme');themeSelect.value=kaishuiTheme;themeSelect.onchange=()=>{kaishuiTheme=applyKaishuiTheme(themeSelect.value);document.getElementById('featureSettingNote').textContent='主题已保存。';};
   const toggle=document.getElementById('featureSpeak');toggle.checked=enabled;toggle.onchange=()=>{localStorage.setItem('kaishui_speak',String(toggle.checked));speak=toggle.checked;document.getElementById('voice').textContent='朗读：'+(speak?'开':'关');document.getElementById('featureSettingNote').textContent='已保存。';};
  }else if(name==='about'){
   featureContent.innerHTML='<div style="display:flex;align-items:center;gap:14px;padding:8px 0 16px"><div style="width:58px;height:58px;border-radius:17px;background:#171717;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:850">K</div><div><strong style="font-size:18px">KAISHUI</strong><div class="feature-muted">直率、有主见的 AI 聊天伙伴。</div></div></div><p>KAISHUI 是一个专注于自然对话与灵感交流的 AI 助手。希望每一次交流都清晰、直接，也保留自己的表达风格。</p><div class="feature-row"><span>产品</span><strong>KAISHUI AI</strong></div><div class="feature-row"><span>版本</span><strong>Web · 持续更新</strong></div><div class="feature-row"><span>制作</span><strong>开水</strong></div>';
@@ -1378,7 +1412,7 @@ body:JSON.stringify({messages:[...conversation,{role:'user',content:(t||'')+(fil
 const data=await r.json();
 if(!r.ok)throw new Error(data.error||'连接失败');
 const answer=data.reply||'AI 暂时没有回复';
-thinking.remove();typeText(reply.querySelector('.bubble-text'),answer);
+thinking.remove();typeText(reply.querySelector('.bubble-text'),answer,()=>addMessageActions(reply,answer));
 conversation.push({role:'user',content:t||(imageToSend?'[用户发送了一张图片]':fileToSend?'[附件：'+fileToSend.name+']':'')},{role:'assistant',content:answer});
 conversation=conversation.slice(-20);
 await saveConversation();
@@ -1680,5 +1714,96 @@ header>.head-actions>#account,
 header>.head-actions>#voice,
 header>.head-actions>#clear{
   border-radius:16px!important;
+}
+</style>
+
+
+<style id="kaishui-four-upgrades">
+/* Message action bar */
+.message-actions{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(127,127,127,.16);animation:kaiMessageActionsIn .32s cubic-bezier(.2,.8,.2,1) both}
+.message-actions button{appearance:none;border:1px solid #e5e5e2;border-radius:999px;background:#f5f5f3;color:#333;padding:6px 11px;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;cursor:pointer;transition:transform .18s ease,background-color .2s ease,border-color .2s ease}
+.message-actions button:active{transform:scale(.96)}
+@keyframes kaiMessageActionsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* Smooth page-to-page transition inside the existing feature sheet */
+#featureContent.kai-page-enter{animation:kaiFeatureContentIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes kaiFeatureContentIn{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+/* Smoother KAISHUI thinking indicator */
+.thinking-mark{transform-origin:center;animation:kaiThinkingFloat 2.2s ease-in-out infinite}
+.thinking-k{animation:kaiThinkingPulse 1.8s ease-in-out infinite!important}
+.thinking-orbit{animation:kaiThinkingOrbit 3.2s linear infinite!important}
+.thinking-orbit:after{animation:kaiThinkingDot 3.2s linear infinite}
+@keyframes kaiThinkingFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.035)}}
+@keyframes kaiThinkingPulse{0%,100%{opacity:.72;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes kaiThinkingOrbit{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+@keyframes kaiThinkingDot{0%{opacity:.45}50%{opacity:1}100%{opacity:.45}}
+/* Theme transition: animate surfaces and text without moving layout */
+html,body,.app,header,#log,.bubble,#form,#inp,.composer-tools button,.iconbtn,
+.feature-card,.feature-row,.feature-history-item,.announcement-item,.site-menu,
+.site-menu a,.auth-card,.auth-card input,.chat-actions-card,.chat-actions-list button,
+.pages-nav a,.pages-nav button,.message-actions button{
+  transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+/* Deep monochrome theme */
+html[data-kaishui-theme="dark"]{color-scheme:dark;--black:#101010;--panel:#1b1b1b;--panel2:#242424;--line:#383838;--muted:#a5a5a5;--white:#f5f5f5;--lime:#f5f5f5}
+html[data-kaishui-theme="dark"],html[data-kaishui-theme="dark"] body{background:#101010!important;color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] header{border-color:#333!important}
+html[data-kaishui-theme="dark"] .iconbtn,
+html[data-kaishui-theme="dark"] #inp,
+html[data-kaishui-theme="dark"] .attach,
+html[data-kaishui-theme="dark"] .auth-card,
+html[data-kaishui-theme="dark"] .auth-card input{background:#1b1b1b!important;color:#f5f5f5!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] #form{background:transparent!important;border-color:transparent!important}
+html[data-kaishui-theme="dark"] #form>#attach{background:#f5f5f5!important;color:#111!important}
+html[data-kaishui-theme="dark"] #form>#attach>span{color:#111!important;-webkit-text-fill-color:#111!important}
+html[data-kaishui-theme="dark"] #inp::placeholder{color:#888!important}
+html[data-kaishui-theme="dark"] .send{background:#f5f5f5!important;color:#111!important}
+html[data-kaishui-theme="dark"] .bubble.ai,
+html[data-kaishui-theme="dark"] .ai{background:#1b1b1b!important;color:#f5f5f5!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] #log .bubble.ai .bubble-text{color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] #log .bubble.me{background:#303030!important;color:#fff!important}
+html[data-kaishui-theme="dark"] #log .bubble.me .bubble-text{color:#fff!important}
+html[data-kaishui-theme="dark"] .ai-label,
+html[data-kaishui-theme="dark"] .thinking,
+html[data-kaishui-theme="dark"] .status,
+html[data-kaishui-theme="dark"] .foot{color:#aaa!important}
+html[data-kaishui-theme="dark"] .feature-card,
+html[data-kaishui-theme="dark"] .chat-actions-card{background:#1b1b1b!important;color:#f5f5f5!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] .feature-row{border-color:#383838!important}
+html[data-kaishui-theme="dark"] .feature-muted{color:#aaa!important}
+html[data-kaishui-theme="dark"] .feature-close{background:#303030!important;color:#fff!important}
+html[data-kaishui-theme="dark"] .feature-tabs button{background:#222!important;color:#ddd!important;border-color:#444!important}
+html[data-kaishui-theme="dark"] .feature-tabs button.active{background:#f5f5f5!important;color:#111!important;border-color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] .feature-history-item,
+html[data-kaishui-theme="dark"] .announcement-item{background:#242424!important;color:#f5f5f5!important;border-color:#404040!important}
+html[data-kaishui-theme="dark"] .announcement-item p,
+html[data-kaishui-theme="dark"] .announcement-meta{color:#ccc!important}
+html[data-kaishui-theme="dark"] .announcement-tools button,
+html[data-kaishui-theme="dark"] .chat-actions-list button,
+html[data-kaishui-theme="dark"] .message-actions button{background:#292929!important;color:#f5f5f5!important;border-color:#444!important}
+html[data-kaishui-theme="dark"] .chat-actions-list .danger-action{color:#ff9a9a!important;border-color:#694444!important}
+html[data-kaishui-theme="dark"] .feature-action,
+html[data-kaishui-theme="dark"] .creator-login button{background:#f5f5f5!important;color:#111!important;border-color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] .site-menu{background:#1b1b1b!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] .site-menu a{color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] .site-menu a:active{background:#303030!important}
+html[data-kaishui-theme="dark"] .pages-nav a,
+html[data-kaishui-theme="dark"] .pages-nav button{background:#1b1b1b!important;color:#f5f5f5!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] .composer-tools button{background:#1b1b1b!important;color:#f5f5f5!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] .auth-backdrop,
+html[data-kaishui-theme="dark"] .feature-backdrop{background:rgba(0,0,0,.68)!important}
+html[data-kaishui-theme="dark"] .welcome{background:#1b1b1b!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] .welcome p,
+html[data-kaishui-theme="dark"] .hero p{color:#aaa!important}
+html[data-kaishui-theme="dark"] .chip{background:#242424!important;color:#eee!important;border-color:#383838!important}
+html[data-kaishui-theme="dark"] #account{color:#f5f5f5!important;border-color:#555!important}
+html[data-kaishui-theme="dark"] #log .kaishui-home-prompt{color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] .thinking-k{color:#f5f5f5!important}
+html[data-kaishui-theme="dark"] .thinking-orbit{border-color:rgba(245,245,245,.28)!important}
+html[data-kaishui-theme="dark"] .thinking-orbit:after{background:#f5f5f5!important}
+html[data-kaishui-theme="dark"] #featureTheme{background:#292929!important;color:#f5f5f5!important;border:1px solid #444!important;border-radius:10px;padding:7px 10px;font:inherit}
+#featureTheme{background:#fff;color:#171717;border:1px solid #e5e5e2;border-radius:10px;padding:7px 10px;font:inherit}
+@media(prefers-reduced-motion:reduce){
+  .message-actions,.kai-page-enter,.thinking-mark,.thinking-k,.thinking-orbit,.thinking-orbit:after{animation:none!important}
+  html,body,.app,header,#log,.bubble,#form,#inp,.composer-tools button,.iconbtn,.feature-card,.feature-row,.feature-history-item,.announcement-item,.site-menu,.site-menu a,.auth-card,.auth-card input,.chat-actions-card,.chat-actions-list button,.pages-nav a,.pages-nav button,.message-actions button{transition:none!important}
 }
 </style>
