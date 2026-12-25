@@ -1621,7 +1621,7 @@ if ("serviceWorker" in navigator) {
       if(p.y>height+16){p.y=-16;p.x=Math.random()*width;}
       if(p.x>width+10)p.x=-10;if(p.x<-10)p.x=width+10;
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
-      ctx.fillStyle=p.color;ctx.globalAlpha=dark?.78:.58;
+      ctx.fillStyle=p.color;ctx.globalAlpha=dark ? 0.78 : 0.58;
       ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
     });
     if(now-lastBurst>nextBurst){
@@ -1640,7 +1640,7 @@ if ("serviceWorker" in navigator) {
     sparks.forEach(p=>{
       p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.025;p.life--;
       ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-      ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life/p.max)*(dark?.9:.68);
+      ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life/p.max)*(dark ? 0.9 : 0.68);
       ctx.fill();ctx.globalAlpha=1;
     });
     raf=requestAnimationFrame(draw);
