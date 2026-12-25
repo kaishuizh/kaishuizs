@@ -1340,7 +1340,7 @@ function makeKaishuiLogoTransparent(mark,source){
 function getKaishuiHomePrompt(){
   const now=Date.now();
   const preview=new URLSearchParams(window.location.search).get('newyear')==='preview';
-  if(preview || (now>=Date.UTC(2026,11,31,16) && now<Date.UTC(2027,0,6,16)))return '新年快乐！';
+  if(preview || (now>=Date.UTC(2026,11,31,16) && now<Date.UTC(2027,0,6,16)))return '新年快乐🎉';
   const prompts=['今天有什么安排？','今天想聊些什么？'];
   return prompts[Math.floor(Math.random()*prompts.length)];
 }
@@ -1626,8 +1626,8 @@ if ("serviceWorker" in navigator) {
       ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
     });
     if(now-lastBurst>nextBurst){
-      if(Math.random()<.72)launch();
-      lastBurst=now;nextBurst=1100+Math.random()*1500;
+      if(Math.random()<.82)launch();
+      lastBurst=now;nextBurst=850+Math.random()*550;
     }
     rockets=rockets.filter(r=>{
       const dx=r.tx-r.x,dy=r.ty-r.y,dist=Math.hypot(dx,dy);
