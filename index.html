@@ -569,6 +569,11 @@ html body .app .composer-tools > button#toolVideo span{
 }
 
 
+
+#log .kaishui-home-prompt.kaishui-newyear-greeting{
+  color:#e53935!important;
+}
+
 /* Reliable centered empty-chat welcome */
 #log{position:relative!important}
 #log .kaishui-home{
@@ -1360,7 +1365,9 @@ function renderKaishuiHome(){
     home.append(mark,prompt);
     log.append(home);
   }
-  home.querySelector('.kaishui-home-prompt').textContent=getKaishuiHomePrompt();
+  const homePrompt=home.querySelector('.kaishui-home-prompt');
+  homePrompt.textContent=getKaishuiHomePrompt();
+  homePrompt.classList.toggle('kaishui-newyear-greeting',homePrompt.textContent==='新年快乐🎉');
 }
 function resetChatView(message='新对话已开始'){
   conversation=[];currentChatId=null;log.replaceChildren();renderKaishuiHome();
@@ -1527,6 +1534,7 @@ inp.style.height='52px';
       const prompt=document.createElement('p');
       prompt.className='kaishui-home-prompt';
       prompt.textContent=getKaishuiHomePrompt();
+      prompt.classList.toggle('kaishui-newyear-greeting',prompt.textContent==='新年快乐🎉');
       home.append(mark,prompt);
       log.append(home);
     }
