@@ -1595,19 +1595,19 @@ if ("serviceWorker" in navigator) {
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const mobile=width<700;
-    const count=Math.max(mobile?34:52,Math.min(mobile?68:112,Math.round(width/(mobile?8.5:11))));
+    const count=Math.max(mobile?68:100,Math.min(mobile?96:160,Math.round(width/(mobile?5.5:8.5))));
     flakes=Array.from({length:count},(_,i)=>{
       const depth=Math.random();
       const far=depth<.48;
       const near=depth>.86;
       return {
         x:Math.random()*width,y:Math.random()*height,
-        r:far?.65+Math.random()*.65:near?1.8+Math.random()*1.35:1+Math.random()*.95,
+        r:far?.85+Math.random()*.65:near?2.2+Math.random()*1.2:1.25+Math.random()*1.05,
         speed:far?.38+Math.random()*.42:near?.95+Math.random()*.75:.62+Math.random()*.62,
         drift:-.18+Math.random()*.36,
         phase:Math.random()*Math.PI*2,
         sway:far?.18+Math.random()*.28:.28+Math.random()*.5,
-        alpha:far?.24+Math.random()*.2:near?.48+Math.random()*.24:.34+Math.random()*.28
+        alpha:far?.38+Math.random()*.18:near?.7+Math.random()*.2:.55+Math.random()*.23
       };
     });
   }
@@ -1617,7 +1617,7 @@ if ("serviceWorker" in navigator) {
     lastFrame=time;
     ctx.clearRect(0,0,width,height);
     const dark=document.documentElement.getAttribute('data-kaishui-theme')==='dark';
-    const color=dark?'255,255,255':'225,231,238';
+    const color=dark?'255,255,255':'158,169,184';
     for(let i=0;i<flakes.length;i++){
       const f=flakes[i];
       f.phase+=.006*delta;
