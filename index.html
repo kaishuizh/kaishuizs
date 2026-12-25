@@ -1753,12 +1753,13 @@ if ("serviceWorker" in navigator) {
 
 <!-- KAISHUI Christmas atmosphere: seasonal decorations only -->
 <style id="kaishui-christmas-atmosphere">
-#kaishui-christmas-lights{position:fixed;z-index:999;top:0;left:0;width:100vw;height:30px;pointer-events:none;overflow:visible}
-#kaishui-christmas-lights:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(150,150,150,.22);border-radius:50%;transform:rotate(-1deg)}
-#kaishui-christmas-lights i{position:absolute;display:block;width:7px;height:9px;margin:-4.5px 0 0 -3.5px;border-radius:45% 45% 50% 50%;background:#d94343;box-shadow:0 0 7px rgba(217,67,67,.28);animation:kaiXmasLight 2.8s ease-in-out infinite alternate}
-#kaishui-christmas-lights i:nth-child(3n){background:#e4bd69;box-shadow:0 0 7px rgba(228,189,105,.3);animation-delay:.45s}
-#kaishui-christmas-lights i:nth-child(3n+1){background:#6b9b78;box-shadow:0 0 7px rgba(107,155,120,.3);animation-delay:.9s}
-@keyframes kaiXmasLight{from{opacity:.48;filter:brightness(.8)}to{opacity:1;filter:brightness(1.35)}}
+#kaishui-christmas-lights{position:fixed;z-index:999;top:0;left:0;width:100vw;height:34px;pointer-events:none;overflow:hidden}
+#kaishui-christmas-lights:before{content:"";position:absolute;left:-2%;right:-2%;top:13px;height:12px;border-top:1px solid rgba(120,105,88,.42);border-radius:50%;transform:rotate(-.5deg)}
+#kaishui-christmas-lights i{position:absolute;display:block;width:5px;height:7px;margin:-2px 0 0 -2.5px;border-radius:48% 48% 55% 55%;background:radial-gradient(circle at 38% 28%,#fffdf1 0 18%,#f8e7b7 42%,#e5c77f 100%);box-shadow:0 0 4px 1px rgba(255,229,169,.38),0 0 9px 2px rgba(255,222,154,.2);animation:kaiXmasLight 3.8s ease-in-out infinite alternate}
+#kaishui-christmas-lights i:nth-child(7n){background:radial-gradient(circle at 38% 28%,#fff2e9 0 16%,#e9a19a 48%,#bd625c 100%);box-shadow:0 0 4px 1px rgba(231,145,130,.28),0 0 8px 2px rgba(231,145,130,.16)}
+#kaishui-christmas-lights i:nth-child(5n){animation-delay:.8s}
+#kaishui-christmas-lights i:nth-child(3n){animation-delay:1.4s}
+@keyframes kaiXmasLight{from{opacity:.72;filter:brightness(.92)}to{opacity:1;filter:brightness(1.18)}}
 .kaishui-christmas-mark-wrap{position:relative;display:block;width:108px;height:108px;margin:0 auto 22px}
 .kaishui-christmas-mark-wrap .kaishui-home-mark{width:100%!important;height:100%!important;margin:0!important}
 .kaishui-santa-hat{position:absolute;z-index:2;top:18px;right:18px;width:35px;height:29px;transform:rotate(17deg);transform-origin:50% 85%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));animation:kaiSantaHatLand .95s cubic-bezier(.2,.85,.25,1) both;will-change:transform,opacity}@keyframes kaiSantaHatLand{0%{opacity:0;transform:translate(-9px,-48px) rotate(-24deg) scale(.82)}48%{opacity:1;transform:translate(0,5px) rotate(23deg) scale(1.08)}68%{transform:translate(0,-5px) rotate(12deg) scale(.98)}84%{transform:translate(0,2px) rotate(19deg) scale(1.02)}100%{opacity:1;transform:translate(0,0) rotate(17deg) scale(1)}}.kaishui-santa-hat:before{content:"";position:absolute;left:7px;top:0;width:25px;height:23px;background:radial-gradient(circle at 88% 12%,#fff 0 3px,transparent 3.6px),linear-gradient(145deg,#f05a5a,#bd2525);clip-path:polygon(5% 100%,35% 12%,78% 0,100% 100%)}.kaishui-santa-hat:after{content:"";position:absolute;left:3px;bottom:2px;width:31px;height:7px;border-radius:6px;background:linear-gradient(#fff,#e8e8e8);box-shadow:0 1px 1px rgba(0,0,0,.12)}
@@ -1776,18 +1777,19 @@ if ("serviceWorker" in navigator) {
   const lights=document.createElement('div');
   lights.id='kaishui-christmas-lights';
   lights.setAttribute('aria-hidden','true');
-  const count=34;
+  const count=30;
   function placeBulbs(){
     const w=Math.max(document.documentElement.clientWidth,window.innerWidth||0);
     lights.replaceChildren();
     for(let i=0;i<count;i++){
       const t=i/(count-1);
-      const x=8+t*(w-16);
-      // 一条横向的侧躺 S 形灯串，只在页面最上沿，不围住导航功能
-      const y=14+9*Math.sin(t*Math.PI*2);
+      const x=5+t*(w-10);
+      // 轻柔的横向 S 曲线，灯泡沿曲线均匀分布
+      const y=13+4.5*Math.sin(t*Math.PI*2);
       const bulb=document.createElement('i');
       bulb.style.left=x+'px';
       bulb.style.top=y+'px';
+      bulb.style.animationDelay=((i%6)*.22)+'s';
       lights.append(bulb);
     }
   }
