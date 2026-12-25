@@ -1344,8 +1344,7 @@ function makeKaishuiLogoTransparent(mark,source){
 }
 function getKaishuiHomePrompt(){
   const now=Date.now();
-  const preview=new URLSearchParams(window.location.search).get('newyear')==='preview';
-  if(preview || (now>=Date.UTC(2026,11,31,16) && now<Date.UTC(2027,0,6,16)))return '新年快乐🎉';
+  if(now>=Date.UTC(2026,11,31,16) && now<Date.UTC(2027,0,6,16))return '新年快乐🎉';
   const prompts=['今天有什么安排？','今天想聊些什么？'];
   return prompts[Math.floor(Math.random()*prompts.length)];
 }
