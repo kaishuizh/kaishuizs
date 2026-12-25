@@ -1580,14 +1580,13 @@ if ("serviceWorker" in navigator) {
 </style>
 <script>
 (function(){
-  const startAt=Date.UTC(2026,11,24,16);
-  const endAt=Date.UTC(2026,11,29,16);
+  const startAt=Date.UTC(2026,11,24,16),endAt=Date.UTC(2026,11,29,16);
   const canvas=document.getElementById('kaishuiSnowCanvas');
   if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});
   if(!ctx)return;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width=0,height=0,flakes=[],raf=0,running=false,lastFrame=0;
+  let width=0,height=0,flakes=[],raf=0,running=false,lastFrame=0,wind=0,windTarget=0,windChange=0;
   function active(){const now=Date.now();return now>=startAt&&now<endAt&&!reduced;}
   function resize(){
     const dpr=Math.min(window.devicePixelRatio||1,1.5);
@@ -1595,50 +1594,58 @@ if ("serviceWorker" in navigator) {
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const mobile=width<700;
-    const count=Math.max(mobile?68:100,Math.min(mobile?96:160,Math.round(width/(mobile?5.5:8.5))));
-    flakes=Array.from({length:count},(_,i)=>{
-      const depth=Math.random();
-      const far=depth<.48;
-      const near=depth>.86;
+    const count=Math.max(mobile?64:92,Math.min(mobile?90:145,Math.round(width/(mobile?5.9:9))));
+    flakes=Array.from({length:count},()=>{
+      const depth=Math.random(),far=depth<.43,near=depth>.88;
       return {
         x:Math.random()*width,y:Math.random()*height,
-        r:far?.85+Math.random()*.65:near?2.2+Math.random()*1.2:1.25+Math.random()*1.05,
-        speed:far?.38+Math.random()*.42:near?.95+Math.random()*.75:.62+Math.random()*.62,
-        drift:-.18+Math.random()*.36,
-        phase:Math.random()*Math.PI*2,
-        sway:far?.18+Math.random()*.28:.28+Math.random()*.5,
-        alpha:far?.38+Math.random()*.18:near?.7+Math.random()*.2:.55+Math.random()*.23
+        r:far?.55+Math.random()*.65:near?1.7+Math.random()*1.5:.9+Math.random()*.95,
+        speed:far?.32+Math.random()*.38:near?.85+Math.random()*.72:.52+Math.random()*.55,
+        drift:(Math.random()-.5)*.28,phase:Math.random()*Math.PI*2,
+        sway:.12+Math.random()*.38,
+        alpha:far?.22+Math.random()*.22:near?.42+Math.random()*.25:.3+Math.random()*.28,
+        crystal:!far&&Math.random()<.11,rotation:Math.random()*Math.PI*2,
+        spin:(Math.random()-.5)*.012
       };
     });
+    wind=0;windTarget=(Math.random()-.5)*.22;windChange=performance.now()+2500;
   }
   function draw(time){
     if(!active()||document.hidden){stop();return;}
     const delta=lastFrame?Math.min((time-lastFrame)/16.67,2):1;
     lastFrame=time;
+    if(time>windChange){windTarget=(Math.random()-.5)*.34;windChange=time+2200+Math.random()*2600;}
+    wind+=(windTarget-wind)*.008*delta;
     ctx.clearRect(0,0,width,height);
     const dark=document.documentElement.getAttribute('data-kaishui-theme')==='dark';
-    const color=dark?'255,255,255':'158,169,184';
-    for(let i=0;i<flakes.length;i++){
-      const f=flakes[i];
-      f.phase+=.006*delta;
+    const color=dark?'255,255,255':'133,148,164';
+    for(const f of flakes){
+      f.phase+=.012*delta;f.rotation+=f.spin*delta;
       f.y+=f.speed*delta;
-      f.x+=(f.drift+Math.sin(f.phase)*f.sway)*delta;
-      if(f.y>height+8){f.y=-8;f.x=Math.random()*width;}
-      if(f.x>width+8)f.x=-8;
-      if(f.x<-8)f.x=width+8;
+      f.x+=(wind+f.drift+Math.sin(f.phase)*f.sway)*delta;
+      if(f.y>height+12){f.y=-12;f.x=Math.random()*width;}
+      if(f.x>width+12)f.x=-12;
+      if(f.x<-12)f.x=width+12;
       ctx.globalAlpha=f.alpha;
-      ctx.beginPath();
-      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-      ctx.fillStyle='rgba('+color+',1)';
-      ctx.fill();
+      if(f.crystal){
+        ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rotation);
+        ctx.strokeStyle='rgba('+color+',1)';ctx.lineWidth=.65;ctx.lineCap='round';
+        ctx.beginPath();
+        for(let arm=0;arm<3;arm++){
+          const a=arm*Math.PI/3,dx=Math.cos(a)*f.r*1.65,dy=Math.sin(a)*f.r*1.65;
+          ctx.moveTo(-dx,-dy);ctx.lineTo(dx,dy);
+        }
+        ctx.stroke();ctx.restore();
+      }else{
+        ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+        ctx.fillStyle='rgba('+color+',1)';ctx.fill();
+      }
     }
-    ctx.globalAlpha=1;
-    raf=requestAnimationFrame(draw);
+    ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
   }
   function start(){
     if(running||!active()||document.hidden)return;
-    running=true;lastFrame=0;
-    canvas.classList.add('kaishui-snow-active');
+    running=true;lastFrame=0;canvas.classList.add('kaishui-snow-active');
     resize();raf=requestAnimationFrame(draw);
   }
   function stop(){
