@@ -1339,7 +1339,7 @@ function makeKaishuiLogoTransparent(mark,source){
 }
 function getKaishuiHomePrompt(){
   const now=Date.now();
-  if(now>=Date.UTC(2026,11,24,16) && now<Date.UTC(2027,0,1,16))return '圣诞节快乐！';
+  if(now>=Date.UTC(2026,11,24,16) && now<Date.UTC(2026,11,29,16))return '圣诞节快乐！';
   const prompts=['今天有什么安排？','今天想聊些什么？'];
   return prompts[Math.floor(Math.random()*prompts.length)];
 }
@@ -1572,7 +1572,7 @@ if ("serviceWorker" in navigator) {
 <script>
 (function(){
   const startAt=Date.UTC(2026,11,24,16);
-  const endAt=Date.UTC(2027,0,1,16);
+  const endAt=Date.UTC(2026,11,29,16);
   const canvas=document.getElementById('kaishuiSnowCanvas');
   if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});
