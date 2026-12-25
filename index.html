@@ -1604,8 +1604,8 @@ if ("serviceWorker" in navigator) {
         drift:(Math.random()-.5)*.28,phase:Math.random()*Math.PI*2,
         sway:.12+Math.random()*.38,
         alpha:far?.22+Math.random()*.22:near?.42+Math.random()*.25:.3+Math.random()*.28,
-        crystal:!far&&Math.random()<.11,rotation:Math.random()*Math.PI*2,
-        spin:(Math.random()-.5)*.012
+        crystal:!far&&Math.random()<.2,rotation:Math.random()*Math.PI*2,
+        spin:(Math.random()-.5)*.018
       };
     });
     wind=0;windTarget=(Math.random()-.5)*.22;windChange=performance.now()+2500;
@@ -1629,11 +1629,17 @@ if ("serviceWorker" in navigator) {
       ctx.globalAlpha=f.alpha;
       if(f.crystal){
         ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rotation);
-        ctx.strokeStyle='rgba('+color+',1)';ctx.lineWidth=.65;ctx.lineCap='round';
+        ctx.strokeStyle='rgba('+color+',1)';ctx.lineWidth=.8;ctx.lineCap='round';
         ctx.beginPath();
-        for(let arm=0;arm<3;arm++){
-          const a=arm*Math.PI/3,dx=Math.cos(a)*f.r*1.65,dy=Math.sin(a)*f.r*1.65;
-          ctx.moveTo(-dx,-dy);ctx.lineTo(dx,dy);
+        for(let arm=0;arm<6;arm++){
+          const a=arm*Math.PI/3,ux=Math.cos(a),uy=Math.sin(a),len=f.r*2.15;
+          ctx.moveTo(0,0);ctx.lineTo(ux*len,uy*len);
+          const bx=ux*len*.68,by=uy*len*.68,branch=f.r*.72;
+          for(const side of [-1,1]){
+            const ba=a+side*.78;
+            ctx.moveTo(bx,by);
+            ctx.lineTo(bx+Math.cos(ba)*branch,by+Math.sin(ba)*branch);
+          }
         }
         ctx.stroke();ctx.restore();
       }else{
