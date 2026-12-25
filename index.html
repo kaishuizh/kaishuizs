@@ -1753,8 +1753,8 @@ if ("serviceWorker" in navigator) {
 
 <!-- KAISHUI Christmas atmosphere: seasonal decorations only -->
 <style id="kaishui-christmas-atmosphere">
-#kaishui-christmas-lights{position:absolute;z-index:8;inset:7px -3px 7px;pointer-events:none;box-sizing:border-box;border:1px solid rgba(130,130,130,.22);border-radius:23px}
-#kaishui-christmas-lights:before{content:"";position:absolute;inset:4px;border:1px dashed rgba(150,150,150,.18);border-radius:19px}
+#kaishui-christmas-lights{position:fixed;z-index:999;top:0;left:0;width:100vw;height:30px;pointer-events:none;overflow:visible}
+#kaishui-christmas-lights:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(150,150,150,.22);border-radius:50%;transform:rotate(-1deg)}
 #kaishui-christmas-lights i{position:absolute;display:block;width:7px;height:9px;margin:-4.5px 0 0 -3.5px;border-radius:45% 45% 50% 50%;background:#d94343;box-shadow:0 0 7px rgba(217,67,67,.28);animation:kaiXmasLight 2.8s ease-in-out infinite alternate}
 #kaishui-christmas-lights i:nth-child(3n){background:#e4bd69;box-shadow:0 0 7px rgba(228,189,105,.3);animation-delay:.45s}
 #kaishui-christmas-lights i:nth-child(3n+1){background:#6b9b78;box-shadow:0 0 7px rgba(107,155,120,.3);animation-delay:.9s}
@@ -1772,22 +1772,28 @@ if ("serviceWorker" in navigator) {
 <script>
 (function(){
   const startAt=Date.UTC(2026,11,24,16),endAt=Date.UTC(2026,11,29,16);
-  const now=Date.now();
-  if(now<startAt||now>=endAt)return;
-  const nav=document.querySelector('header');
-  if(!nav)return;
-  nav.style.position='relative';
-  const lights=document.createElement('div');lights.id='kaishui-christmas-lights';lights.setAttribute('aria-hidden','true');
-  const w=nav.clientWidth,h=nav.clientHeight,perimeter=2*(w+h-28),count=34;
-  for(let i=0;i<count;i++){
-    const d=i*perimeter/count;let x,y;
-    if(d<w-14){x=7+d;y=7;}
-    else if(d<w-14+h-14){x=w-7;y=7+(d-(w-14));}
-    else if(d<2*(w-14)+h-14){x=w-7-(d-(w-14+h-14));y=h-7;}
-    else{x=7;y=h-7-(d-(2*(w-14)+h-14));}
-    const bulb=document.createElement('i');bulb.style.left=`${x}px`;bulb.style.top=`${y}px`;lights.append(bulb);
+  if(Date.now()<startAt||Date.now()>=endAt)return;
+  const lights=document.createElement('div');
+  lights.id='kaishui-christmas-lights';
+  lights.setAttribute('aria-hidden','true');
+  const count=34;
+  function placeBulbs(){
+    const w=Math.max(document.documentElement.clientWidth,window.innerWidth||0);
+    lights.replaceChildren();
+    for(let i=0;i<count;i++){
+      const t=i/(count-1);
+      const x=8+t*(w-16);
+      // 一条横向的侧躺 S 形灯串，只在页面最上沿，不围住导航功能
+      const y=14+9*Math.sin(t*Math.PI*2);
+      const bulb=document.createElement('i');
+      bulb.style.left=x+'px';
+      bulb.style.top=y+'px';
+      lights.append(bulb);
+    }
   }
-  nav.append(lights);
+  placeBulbs();
+  window.addEventListener('resize',placeBulbs,{passive:true});
+  document.body.append(lights);
   const gift=document.createElement('button');gift.id='kaishui-christmas-gift';gift.type='button';gift.textContent='🎁';gift.setAttribute('aria-label','打开圣诞祝福');
   const note=document.createElement('div');note.id='kaishui-christmas-note';note.textContent='🎄 圣诞快乐！愿这个冬天有温暖、有惊喜，也有值得期待的小事。';
   gift.addEventListener('click',()=>note.classList.toggle('show'));
