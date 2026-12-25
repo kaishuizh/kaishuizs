@@ -1362,7 +1362,7 @@ function renderKaishuiHome(){
     if(headerLogo)makeKaishuiLogoTransparent(mark,headerLogo.currentSrc||headerLogo.src);
     const prompt=document.createElement('p');
     prompt.className='kaishui-home-prompt';
-    const markWrap=document.createElement('div');markWrap.className='kaishui-christmas-mark-wrap';markWrap.append(mark);if(Date.now()>=Date.UTC(2026,11,24,16)&&Date.now()<Date.UTC(2026,11,29,16)){const hat=document.createElement('span');hat.className='kaishui-santa-hat';hat.textContent='🎅';markWrap.append(hat);}home.append(markWrap,prompt);
+    const markWrap=document.createElement('div');markWrap.className='kaishui-christmas-mark-wrap';markWrap.append(mark);if(Date.now()>=Date.UTC(2026,11,24,16)&&Date.now()<Date.UTC(2026,11,29,16)){const hat=document.createElement('span');hat.className='kaishui-santa-hat';hat.setAttribute('aria-hidden','true');markWrap.append(hat);}home.append(markWrap,prompt);
     log.append(home);
   }
   const homePrompt=home.querySelector('.kaishui-home-prompt');
@@ -1761,7 +1761,7 @@ if ("serviceWorker" in navigator) {
 @keyframes kaiXmasLight{from{opacity:.48;filter:brightness(.8)}to{opacity:1;filter:brightness(1.35)}}
 .kaishui-christmas-mark-wrap{position:relative;display:block;width:108px;height:108px;margin:0 auto 22px}
 .kaishui-christmas-mark-wrap .kaishui-home-mark{width:100%!important;height:100%!important;margin:0!important}
-.kaishui-santa-hat{position:absolute;z-index:2;top:-12px;right:2px;font-size:31px;line-height:1;transform:rotate(17deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));pointer-events:none}
+.kaishui-santa-hat{position:absolute;z-index:2;top:-9px;right:3px;width:35px;height:29px;transform:rotate(17deg);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}.kaishui-santa-hat:before{content:"";position:absolute;left:7px;top:0;width:25px;height:23px;background:radial-gradient(circle at 88% 12%,#fff 0 3px,transparent 3.6px),linear-gradient(145deg,#f05a5a,#bd2525);clip-path:polygon(5% 100%,35% 12%,78% 0,100% 100%)}.kaishui-santa-hat:after{content:"";position:absolute;left:3px;bottom:2px;width:31px;height:7px;border-radius:6px;background:linear-gradient(#fff,#e8e8e8);box-shadow:0 1px 1px rgba(0,0,0,.12)}
 #kaishui-christmas-gift{position:fixed;z-index:1001;right:15px;bottom:calc(env(safe-area-inset-bottom) + 92px);width:44px;height:44px;border:1px solid #e8d6d6;border-radius:15px;background:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(0,0,0,.12);font-size:22px;display:grid;place-items:center;cursor:pointer;animation:kaiGiftFloat 3.2s ease-in-out infinite}
 @keyframes kaiGiftFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
 #kaishui-christmas-note{position:fixed;z-index:1002;right:15px;bottom:calc(env(safe-area-inset-bottom) + 145px);max-width:min(270px,calc(100vw - 30px));padding:15px 17px;border:1px solid #e8dede;border-radius:18px;background:rgba(255,255,255,.96);color:#222;box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:14px;line-height:1.6;opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
